@@ -1,0 +1,149 @@
+{
+  "name": "vscode-extension-openscad-preview",
+  "displayName": "OpenSCAD Preview (jgrugru)",
+  "description": "An interactive 3D preview environment for OpenSCAD (.scad) files.",
+  "publisher": "jgrugru",
+  "version": "0.7.0",
+  "icon": "icon.png",
+  "author": "Thijs Daniels",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thijsdaniels/vscode-openscad-preview.git"
+  },
+  "type": "module",
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "tsx ./esbuild.ts",
+    "package": "NODE_ENV=production tsx ./esbuild.ts",
+    "watch": "npm run compile -- --watch",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "types": "tsc -p tsconfig.extension.json && tsc -p tsconfig.webview.json",
+    "format": "prettier --write .",
+    "test": "node ./dist/test/runTest.js",
+    "update": "npx npm-check-updates@latest -u -i"
+  },
+  "extensionPack": [
+    "Leathong.openscad-language-support"
+  ],
+  "dependencies": {
+    "@lit/context": "^1.1.6",
+    "@vscode-elements/elements": "^2.5.1",
+    "@vscode/codicons": "^0.0.45",
+    "chokidar": "^5.0.0",
+    "lit": "^3.3.2",
+    "three": "^0.184.0"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.31.0",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^25.6.0",
+    "@types/three": "^0.184.0",
+    "@types/vscode": "^1.105.1",
+    "@types/vscode-webview": "^1.57.5",
+    "@vscode/test-electron": "^2.5.2",
+    "esbuild": "^0.28.0",
+    "eslint": "^10.3.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.8.3",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.59.2"
+  },
+  "engines": {
+    "vscode": "^1.105.1"
+  },
+  "contributes": {
+    "configuration": {
+      "title": "OpenSCAD Preview (jgrugru)",
+      "properties": {
+        "jgrugruOpenscad.previewFormat": {
+          "type": "string",
+          "enum": [
+            "3mf",
+            "stl"
+          ],
+          "default": "3mf",
+          "description": "The format to use for the 3D preview. 3MF supports colors but requires OpenSCAD Nightly. STL is universally supported."
+        },
+        "jgrugruOpenscad.slicerExecutable": {
+          "type": "string",
+          "default": "",
+          "description": "Optional path to the slicer executable (e.g., Bambu Studio or PrusaSlicer). If left empty, the OS default application for the 3D model will be used."
+        },
+        "jgrugruOpenscad.executablePath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the OpenSCAD executable. Leave empty to use automatic detection or the system PATH."
+        },
+        "jgrugruOpenscad.enableLazyUnion": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable lazy unions, creating a multi-part exported object."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "jgrugruOpenscad.showPanel",
+        "title": "Show OpenSCAD Preview",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "jgrugruOpenscad.showPanel",
+          "group": "navigation",
+          "when": "resourceLangId == scad || editorLangId == scad"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "jgrugruOpenscad.showPanel",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorLangId == scad"
+      }
+    ],
+    "languages": [
+      {
+        "id": "scad",
+        "extensions": [
+          ".scad"
+        ],
+        "aliases": [
+          "OpenSCAD"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "scad",
+        "scopeName": "source.scad",
+        "path": "./syntaxes/scad.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "scad",
+        "path": "./snippets/scad.snippets.json"
+      }
+    ]
+  },
+  "main": "./dist/extension.cjs",
+  "files": [
+    "dist",
+    "docs",
+    "snippets",
+    "syntaxes",
+    "language-configuration.json",
+    "icon.png",
+    "LICENSE.md",
+    "CHANGELOG.md",
+    "node_modules/@vscode/codicons/dist"
+  ]
+}

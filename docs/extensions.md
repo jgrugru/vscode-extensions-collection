@@ -1,6 +1,6 @@
 # Extensions
 
-Monorepo layout: one folder per extension, each self-contained (own `package.json`, `LICENSE`, `README.md`, `.vscodeignore`). No build step, no bundler, no TypeScript: plain CommonJS JavaScript, `main` points straight at `extension.js`. Only dev dependency is `@types/vscode`. Publisher for all is `jgrugru`, version `0.1.0`, engine `vscode ^1.84.0`, `activationEvents: []` (VS Code activates on contributed views and commands).
+Monorepo layout: one folder per extension, each self-contained (own `package.json`, `LICENSE`, `README.md`, `.vscodeignore`). Except `openscad-preview/` (see below), there is no build step, no bundler, no TypeScript: plain CommonJS JavaScript, `main` points straight at `extension.js`. Only dev dependency is `@types/vscode`. Publisher for all is `jgrugru`, version `0.1.0`, engine `vscode ^1.84.0`, `activationEvents: []` (VS Code activates on contributed views and commands).
 
 | Folder | Package name | Display name | Sidebar |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Monorepo layout: one folder per extension, each self-contained (own `package.jso
 | `duckdb/` | `vscode-extension-duckdb` | DuckDB Terminal | no activity bar icon; adds a "MotherDuck" view to the Explorer sidebar |
 | `size/` | `vscode-extension-size` | Measure Size | none; adds "Measure Size" to the Explorer right-click menu |
 | `assets/` | `vscode-extension-assets` | Asset Finder | own activity bar icon, stacked frames with a play triangle |
+| `openscad-preview/` | `vscode-extension-openscad-preview` | OpenSCAD Preview (jgrugru) | none; editor title button opens a 3D preview panel for `.scad` files |
 
 Tests: `npm test` in each folder runs plain `node <file>.test.js` (no test framework). Package: `npm run package` (`npx @vscode/vsce package`). Test files are excluded from the vsix via `.vscodeignore`.
 
@@ -70,3 +71,14 @@ Sidebar gallery (webview view) of every image and video in the workspace: thumbn
 - Ids: container `assetFinder`, view `assetFinder.assets`, commands `assetFinder.refresh|open|openExternal|revealInFinder|revealInExplorer|copyPath|copyRelativePath`.
 - Settings: `assetFinder.imageExtensions`, `videoExtensions`, `excludeFolders`, `maxFiles`, `ffmpegPath`.
 - Tests (`assets.test.js`) make real clips with ffmpeg when it is installed; skipped otherwise.
+
+## openscad-preview
+
+Fork of [thijsdaniels/vscode-openscad-preview](https://github.com/thijsdaniels/vscode-openscad-preview) v0.7.0 (MIT): interactive Three.js preview of `.scad` files, rendered by the `openscad` CLI. The only extension here that is TypeScript with a build step; it keeps its upstream layout and its own `CLAUDE.md`.
+
+- Build: `npm install`, `npm run types` (tsc check), `npm run package` (esbuild to `dist/extension.cjs` and `dist/webview.js`, not a vsix). Make the vsix with `npx @vscode/vsce package` (runs the build via `vscode:prepublish`). Version stays `0.7.0`.
+- `src/extension/` - host side: `commands/showPanel.ts` opens the webview panel, `views/ScadWebviewPanel.ts`, `services/` (OpenSCAD CLI, parser, renderer). `src/webview/` - Lit + Three.js UI.
+- Fork changes: camera persisted per file in workspaceState (`openscad.scene.<uri>`), panel opens to the side, `retainContextWhenHidden`, laser cursor CSS.
+- The upstream `thijsdaniels.vscode-openscad-preview` stays installed side by side, so every contributed id is renamed with the `jgrugruOpenscad` prefix: command `jgrugruOpenscad.showPanel`, webview type `jgrugruOpenscadPreview`, settings `jgrugruOpenscad.previewFormat|slicerExecutable|executablePath|enableLazyUnion`. Upstream `openscad.*` settings are not read.
+- Language id `scad`, grammar `source.scad` and snippets are kept identical to upstream on purpose so `.scad` association and the `Leathong.openscad-language-support` pack keep working.
+- Both forks bind `cmd+shift+v` on `.scad` editors and both add an editor title button; disable one extension if that bothers you.
