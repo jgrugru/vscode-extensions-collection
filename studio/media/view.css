@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 4px 8px 16px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+label { display: block; margin: 10px 0 3px; font-weight: 600; }
+label.inline { display: flex; align-items: center; gap: 4px; margin: 0; font-weight: 400; white-space: nowrap; }
+.row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.row > * { flex: 1; min-width: 0; }
+.row > button, .row > label.inline, .row > .short { flex: none; }
+.row > div label { margin-top: 6px; font-weight: 400; }
+input[type=text], input[type=number], select { width: 100%; padding: 3px 6px; margin-bottom: 4px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); border-radius: 2px; }
+select { color: var(--vscode-dropdown-foreground); background: var(--vscode-dropdown-background); border-color: var(--vscode-dropdown-border, transparent); }
+input:focus, select:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+input.short { width: 5em; }
+input[readonly] { opacity: .85; }
+button { padding: 4px 10px; font: inherit; cursor: pointer; color: var(--vscode-button-foreground); background: var(--vscode-button-background); border: 0; border-radius: 2px; }
+button:hover { background: var(--vscode-button-hoverBackground); }
+button.secondary { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
+button.secondary:hover { background: var(--vscode-button-secondaryHoverBackground); }
+button:disabled { opacity: .5; cursor: default; }
+#buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+#buttons .wide { grid-column: 1 / -1; padding: 6px; font-weight: 600; }
+#dest { margin-top: 14px; word-break: break-all; }
+#inputNote { margin-top: 6px; }
+.stop { width: 100%; margin-top: 8px; padding: 6px; font-weight: 600; color: #fff; background: var(--vscode-errorForeground, #c33); }
+.stop:hover { background: var(--vscode-errorForeground, #c33); opacity: .9; }
+.note { opacity: .75; font-size: .9em; }
+.note:empty { display: none; }
+#status { margin-top: 10px; word-break: break-all; }
+.section { margin-top: 14px; padding: 4px 8px 8px; border: 1px solid var(--vscode-focusBorder); border-radius: 3px; }
+.section h3 { margin: 4px 0 0; font-size: 1em; }
+.section .row > button { flex: 1; }
+#voNote { margin-top: 6px; color: var(--vscode-errorForeground); opacity: 1; }
+#voNote.ok { color: inherit; opacity: .75; }

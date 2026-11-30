@@ -1,0 +1,185 @@
+{
+  "name": "vscode-extension-studio",
+  "displayName": "Studio",
+  "description": "Clickable remote control for the youtube-videos recording scripts: record screen and voiceover, practice the mic, and manage takes",
+  "version": "0.1.0",
+  "publisher": "jgrugru",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.84.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "studio",
+          "title": "Studio",
+          "icon": "resources/studio.svg"
+        }
+      ]
+    },
+    "views": {
+      "studio": [
+        {
+          "id": "studio.record",
+          "name": "Record",
+          "type": "webview"
+        },
+        {
+          "id": "studio.takes",
+          "name": "Takes"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "studio.takes",
+        "contents": "No takes yet. Choose a save folder in Record, then record a take."
+      }
+    ],
+    "commands": [
+      {
+        "command": "studio.stop",
+        "title": "Studio: Stop Recording",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "studio.refreshTakes",
+        "title": "Studio: Refresh Takes",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "studio.voOver",
+        "title": "Record Voiceover",
+        "icon": "$(mic)"
+      },
+      {
+        "command": "studio.recrop",
+        "title": "Recrop",
+        "icon": "$(screen-normal)"
+      },
+      {
+        "command": "studio.denoise",
+        "title": "Denoise",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "studio.transcribe",
+        "title": "Transcribe",
+        "icon": "$(note)"
+      },
+      {
+        "command": "studio.revealInFinder",
+        "title": "Reveal in Finder"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "studio.stop",
+        "key": "ctrl+shift+escape",
+        "mac": "cmd+shift+escape",
+        "when": "studio.recording"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "studio.refreshTakes",
+          "when": "view == studio.takes",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "studio.voOver",
+          "when": "view == studio.takes && viewItem =~ /^(video|rawVideo)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "studio.recrop",
+          "when": "view == studio.takes && viewItem == rawVideo",
+          "group": "inline@2"
+        },
+        {
+          "command": "studio.denoise",
+          "when": "view == studio.takes && viewItem == audio",
+          "group": "inline@1"
+        },
+        {
+          "command": "studio.transcribe",
+          "when": "view == studio.takes && viewItem == audio",
+          "group": "inline@2"
+        },
+        {
+          "command": "studio.voOver",
+          "when": "view == studio.takes && viewItem =~ /^(video|rawVideo)$/",
+          "group": "1_studio@1"
+        },
+        {
+          "command": "studio.recrop",
+          "when": "view == studio.takes && viewItem == rawVideo",
+          "group": "1_studio@2"
+        },
+        {
+          "command": "studio.denoise",
+          "when": "view == studio.takes && viewItem == audio",
+          "group": "1_studio@1"
+        },
+        {
+          "command": "studio.transcribe",
+          "when": "view == studio.takes && viewItem == audio",
+          "group": "1_studio@2"
+        },
+        {
+          "command": "studio.revealInFinder",
+          "when": "view == studio.takes && viewItem =~ /^(video|rawVideo|audio|file)$/",
+          "group": "2_reveal@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "studio.voOver",
+          "when": "false"
+        },
+        {
+          "command": "studio.recrop",
+          "when": "false"
+        },
+        {
+          "command": "studio.denoise",
+          "when": "false"
+        },
+        {
+          "command": "studio.transcribe",
+          "when": "false"
+        },
+        {
+          "command": "studio.revealInFinder",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Studio",
+      "properties": {
+        "studio.toolsPath": {
+          "type": "string",
+          "default": "/Users/jeff/projects/youtube-videos/tools",
+          "description": "Folder with record_window.py, record_vo.py, enhance_vo.py and transcribe_vo.py."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node studio.test.js",
+    "package": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.84.0"
+  }
+}

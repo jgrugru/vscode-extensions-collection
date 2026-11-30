@@ -10,6 +10,7 @@ Monorepo layout: one folder per extension, each self-contained (own `package.jso
 | `size/` | `vscode-extension-size` | Measure Size | none; adds "Measure Size" to the Explorer right-click menu |
 | `assets/` | `vscode-extension-assets` | Asset Finder | own activity bar icon, stacked frames with a play triangle |
 | `openscad-preview/` | `vscode-extension-openscad-preview` | OpenSCAD Preview (jgrugru) | none; editor title button opens a 3D preview panel for `.scad` files |
+| `studio/` | `vscode-extension-studio` | Studio | own activity bar icon, video camera with a record dot |
 
 Tests: `npm test` in each folder runs plain `node <file>.test.js` (no test framework). Package: `npm run package` (`npx @vscode/vsce package`). Test files are excluded from the vsix via `.vscodeignore`.
 
@@ -71,6 +72,24 @@ Sidebar gallery (webview view) of every image and video in the workspace: thumbn
 - Ids: container `assetFinder`, view `assetFinder.assets`, commands `assetFinder.refresh|open|openExternal|revealInFinder|revealInExplorer|copyPath|copyRelativePath`.
 - Settings: `assetFinder.imageExtensions`, `videoExtensions`, `excludeFolders`, `maxFiles`, `ffmpegPath`.
 - Tests (`assets.test.js`) make real clips with ffmpeg when it is installed; skipped otherwise.
+
+## studio
+
+Remote control for the recording scripts in `youtube-videos/tools` (`record_window.py`, `record_vo.py`, `enhance_vo.py`, `transcribe_vo.py`). Re-implements nothing for those: builds the same `uv run <script> <flags>` command and runs it in a terminal whose cwd is the chosen save folder. The one bundled script is `scripts/record_vo_over_tab.py` (voiceover over video, below).
+
+- `extension.js` - Record webview view, Takes tree, runs, status bar, commands, voiceover video panel.
+- `studio.js` - pure logic: shell `quote`, `commandLine`, `terminalLine`, one argv builder per script action, `voCheck` (voiceover field validation), `voLength`, `parseMics` (loguru lines `[3] Name (1 ch, 48000 Hz)`), `takeSection`, `groupTakes`, `listTakes`, `listSections`, `findVideoFolders`, `newestFile`. Tested by `studio.test.js`.
+- `page.js` - HTML shells and CSP: `page` (Record form) and `voPage` (video tab). `media/view.js`, `media/view.css` - the form. `media/vo.js` - the video tab.
+- Voiceover over video (Takes: `studio.voOver` "Record Voiceover" on `video`/`rawVideo`): reveals a hidden "Voiceover over video" section in the Record form (Video, Name, Start s, End s, Sync offset s; uses the form's Mic and Countdown; validation inline via `voCheck`; section state lives only for the window). Start Voiceover opens a `studio.vo` webview panel with `<video muted>` (`localResourceRoots` = media + the video's folder, CSP `media-src`). Protocol, extension as clock master: panel posts `loaded` (duration, after seeking to Start) -> extension runs `record_vo_over_tab.py --length --offset --ready <tmp> --go <tmp>` through the normal `start()` -> recorder opens the mic, writes ready -> `tick()` sees it and posts `countdown` -> panel counts down, `play()`, posts `playing` -> extension writes the go file at once -> recorder (polling every 2 ms) takes that as sample 0, records `length` s and exits. Ctrl+C after go saves (padded), before go saves nothing. `finish()` posts `stop` (pause) to the panel; closing the panel sends Stop. Recorder tests: `uv run scripts/test_record_vo_over_tab.py` (synthetic arrays, fake `InputStream`, real SIGINT).
+- Runs: `createTerminal({ shellPath: '/bin/zsh', shellArgs: ['-lic', terminalLine(argv, exitFile)], cwd: folder })`, `hideFromUser` for recordings. The line is `<cmd>; c=$?; print $c > exitFile; if (( c )); then ...; read; fi; exit $c`, not `exec`: the shell writes the exit code to a temp file (polled every 500 ms) and on failure waits for Enter, so the failed terminal is revealed with the script's output still on screen. One run at a time.
+- Stop is `terminal.sendText('\x03', false)`: SIGINT through the pty, which `screencapture` needs to finalize the .mov. Never kill or dispose a recording terminal. Verified in a VSCodium test instance with stand-in scripts (hidden terminal, uv, child process finalizing on SIGINT).
+- Mic list: `uv run record_vo.py --list` through `zsh -lic` with `child_process`, loaded when the Record view opens (first run can install dependencies).
+- Save folder, section, mic and the other fields are kept in workspaceState (`studio.form`) and webview state. Folder quick picks: workspace folders up to 4 levels deep that contain `video_outline/`.
+- Record modes: `recordScreenMic` (`recordScreenArgs(t, form, true)` adds `--audio`: `screencapture -g`, the macOS default input, not the form's Mic), `recordScreen` (silent), `recordVo`. Both screen modes close the sidebar. `defaultInput` (from `system_profiler SPAudioDataType -json`, loaded with the mics) names that device in `#inputNote`.
+- Saves to: `destinations(form)` -> `{ screen, vo, practice }` mirrors the scripts' naming (next `<section>_take_NN.mov`; literal `<timestamp>` otherwise) and is sent in every state message as `dest`; the `form` message replies with `postState()` so it updates per keystroke (`show()` skips the focused field). Screen paths rely on the terminal cwd being the save folder. Voiceover over video shows `<name>_vo_take_NN.wav` with a literal `NN`.
+- While recording: status bar `$(record) REC m:ss` (click = stop), context key `studio.recording`, keybinding `cmd+shift+escape` for `studio.stop`.
+- Ids: container `studio`, views `studio.record` (webview), `studio.takes`, panel `studio.vo`, commands `studio.stop|refreshTakes|voOver|recrop|denoise|transcribe|revealInFinder`. Tree `contextValue`: `video`, `rawVideo`, `audio`, `file`.
+- Setting: `studio.toolsPath`.
 
 ## openscad-preview
 
